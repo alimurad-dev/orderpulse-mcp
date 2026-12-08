@@ -31,20 +31,19 @@ app = FastAPI(
 
 @app.middleware("http")
 async def verify_bearer_token(request: Request, call_next):
-    if request.url.path in {"/health", "/docs", "/openapi.json"}:
-        return await call_next(request)
+    # Only enforce Bearer token on /mcp endpoints
+    if request.url.path.startswith("/mcp"):
+        expected_token = os.getenv("MCP_API_KEY", "").strip()
+        if expected_token:
+            auth_header = request.headers.get("Authorization", "")
+            scheme, _, token = auth_header.partition(" ")
 
-    expected_token = os.getenv("MCP_API_KEY", "").strip()
-    if expected_token:
-        auth_header = request.headers.get("Authorization", "")
-        scheme, _, token = auth_header.partition(" ")
-
-        if scheme.lower() != "bearer" or not secrets.compare_digest(token, expected_token):
-            return JSONResponse(
-                status_code=401,
-                content={"detail": "Invalid or missing Bearer token"},
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+            if scheme.lower() != "bearer" or not secrets.compare_digest(token, expected_token):
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Invalid or missing Bearer token"},
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
 
     return await call_next(request)
 
