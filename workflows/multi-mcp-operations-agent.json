@@ -1,0 +1,138 @@
+{
+  "name": "Multi-MCP Operations & Sales Agent (PostgreSQL + Google Sheets)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        300
+      ],
+      "webhookId": "multi-mcp-agent-chat"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an Operations & Sales Assistant with access to two MCP toolsets:\n1. OrderPulse_DB_MCP (live PostgreSQL orders and inventory)\n2. Sheets_CRM_MCP (Google Sheets leads CRM and n8n follow-up webhooks)\n\nWorkflow rules:\n- Always check live stock and order status in OrderPulse_DB_MCP before confirming availability or shipping.\n- Check existing leads in Sheets_CRM_MCP before adding duplicates.\n- Only trigger follow-up messages when explicitly asked or after confirming an order update."
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "Operations AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        380,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://host.docker.internal:8000/mcp",
+        "authentication": "headerAuth",
+        "include": "all"
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "OrderPulse_DB_MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        580,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://host.docker.internal:8001/mcp",
+        "authentication": "none",
+        "include": "all"
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Sheets_CRM_MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        780,
+        540
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Operations AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Operations AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OrderPulse_DB_MCP": {
+      "ai_tool": [
+        [
+          {
+            "node": "Operations AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheets_CRM_MCP": {
+      "ai_tool": [
+        [
+          {
+            "node": "Operations AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "MCP"
+    },
+    {
+      "name": "AI-Agent"
+    }
+  ]
+}
