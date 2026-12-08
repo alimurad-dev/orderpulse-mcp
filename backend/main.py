@@ -5,8 +5,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 
-from app.db import init_db, close_db, get_pool
-from app.mcp_server import mcp
+from backend.db import init_db, close_db, get_pool
+from backend.mcp_server import mcp
 
 load_dotenv()
 

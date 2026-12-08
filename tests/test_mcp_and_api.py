@@ -5,8 +5,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from fastmcp import Client
 
-from app.mcp_server import mcp
-from app.main import app, mcp_app
+from backend.mcp_server import mcp
+from backend.main import app, mcp_app
 
 
 class FakePool:
@@ -24,8 +24,8 @@ class FakePool:
 def mock_db():
     conn = AsyncMock()
     pool = FakePool(conn)
-    with patch("app.mcp_server.get_pool", return_value=pool), patch(
-        "app.main.get_pool", return_value=pool
+    with patch("backend.mcp_server.get_pool", return_value=pool), patch(
+        "backend.main.get_pool", return_value=pool
     ):
         yield conn
 

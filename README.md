@@ -1,4 +1,14 @@
-# OrderPulse MCP — FastMCP + FastAPI + PostgreSQL Starter
+---
+title: OrderPulse MCP
+emoji: ⚡
+colorFrom: blue
+colorTo: green
+sdk: gradio
+app_file: app.py
+pinned: false
+---
+
+# OrderPulse MCP â€” FastMCP + FastAPI + PostgreSQL Starter
 
 A lightweight, production-ready **Model Context Protocol (MCP)** server built with **Python**, **FastMCP**, **FastAPI**, and **asyncpg (PostgreSQL)**. It enables AI agents (Claude Desktop, Cursor, OpenCode, n8n) to safely query live business inventory, track customer orders, and execute validated database updates.
 
